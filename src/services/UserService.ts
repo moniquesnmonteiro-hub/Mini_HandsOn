@@ -7,6 +7,11 @@ export default class UserService {
     public async findAll(): Promise<User[]> {
         return this.UserRepository.find();
     }
+
+    public async findById(id: string): Promise<User | null> {
+        return this.UserRepository.findOneBy({ id });
+    }
+
     public async create(userData: Partial<User>): Promise<User> {
         // Nome > 5 caracteres
         if (!userData.nome || userData.nome.length <= 5) {
@@ -40,5 +45,13 @@ export default class UserService {
 
         Object.assign(user, userData);
         return await this.UserRepository.save(user);
+    }
+
+    public async delete(id: string): Promise<void> {
+        const user = await this.UserRepository.findOneBy({ id });
+        if (!user) {
+            throw new Error("User not found");
+        }
+        await this.UserRepository.remove(user);
     }
 }
